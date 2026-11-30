@@ -82,7 +82,7 @@ jobs:
 
       - name: Upload Python 3.11 coverage to Codecov
         if: matrix.python-version == '3.11' && steps.commit-message.outputs.skip != 'true'
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v6
         with:
           files: ./coverage.xml
           token: ${{ secrets.CODECOV_TOKEN }}
