@@ -99,18 +99,48 @@ def test_split_sql_keeps_multiline_query_and_ignores_comment_lines() -> None:
     assert reader._split_sql(block) == "SELECT 1\nFROM dual;"
 
 
-def test_myreadlines_splits_delimiter_across_chunks(monkeypatch) -> None:
+def test_iter_delimited_text_splits_delimiter_across_chunks(monkeypatch) -> None:
     monkeypatch.setattr(reader, "READ_CHUNK_SIZE", 3)
 
-    assert list(reader.myreadlines(StringIO("one<>two<>tail"), "<>")) == [
+    assert list(reader._iter_delimited_text(StringIO("one<>two<>tail"), "<>")) == [
         "one",
         "two",
         "tail",
     ]
 
 
-def test_myreadlines_returns_no_lines_for_empty_stream() -> None:
-    assert list(reader.myreadlines(StringIO(""), "\n")) == []
+def test_iter_delimited_text_splits_time_delimiter_across_chunks(monkeypatch) -> None:
+    monkeypatch.setattr(reader, "READ_CHUNK_SIZE", 4)
+
+    text = "# Time: 220716  0:00:02\nSELECT 1;\n# Time: 220716  0:00:03\nSELECT 2;"
+    assert list(
+        reader._iter_delimited_text(StringIO(text), reader._TIME_BLOCK_DELIMITER)
+    ) == [
+        "# Time: 220716  0:00:02\nSELECT 1;",
+        " 220716  0:00:03\nSELECT 2;",
+    ]
+
+
+def test_read_parses_records_when_time_delimiter_spans_chunks(tmp_path: Path, monkeypatch) -> None:
+    monkeypatch.setattr(reader, "READ_CHUNK_SIZE", 4)
+    path = tmp_path / "slow.log"
+    path.write_text(
+        "# Time: 220716  0:00:02\nSELECT 1;\n"
+        "# Time: 220716  0:00:03\nSELECT 2;",
+        encoding="utf-8",
+    )
+
+    frame = reader.read(path)
+
+    assert frame["timestamp"].tolist() == [
+        pd.Timestamp("2022-07-16 00:00:02"),
+        pd.Timestamp("2022-07-16 00:00:03"),
+    ]
+    assert frame["sqltext"].tolist() == ["SELECT 1;", "SELECT 2;"]
+
+
+def test_iter_delimited_text_returns_no_chunks_for_empty_stream() -> None:
+    assert list(reader._iter_delimited_text(StringIO(""), "\n")) == []
 
 
 def test_open_slow_log_reads_plain_utf8_file(tmp_path: Path) -> None:

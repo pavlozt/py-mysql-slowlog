@@ -6,7 +6,7 @@ import gzip
 import re
 from datetime import datetime
 from pathlib import Path
-from typing import TextIO
+from typing import Iterator, TextIO
 
 import pandas as pd
 
@@ -82,16 +82,17 @@ _USE_DATABASE = re.compile(r"\n?use\s+([^;]+);", re.IGNORECASE)
 # Remove the timestamp-setting statement from query text; example: `SET timestamp=1657918802;`.
 _SET_TIMESTAMP = re.compile(r"\n?SET\s+timestamp\s*=\s*\d+;", re.IGNORECASE)
 _TECHNICAL_PROPERTIES = {"user@host", "thread_id"}
+_TIME_BLOCK_DELIMITER = "\n# Time:"
 
 
-def myreadlines(stream: TextIO, newline: str) -> object:
-    """Yield text chunks split by an exact newline delimiter."""
+def _iter_delimited_text(stream: TextIO, delimiter: str) -> Iterator[str]:
+    """Yield text chunks split by an exact delimiter."""
     buf = ""
     while True:
-        while newline in buf:
-            pos = buf.index(newline)
+        while delimiter in buf:
+            pos = buf.index(delimiter)
             yield buf[:pos]
-            buf = buf[pos + len(newline):]
+            buf = buf[pos + len(delimiter):]
         chunk = stream.read(READ_CHUNK_SIZE)
         if not chunk:
             if buf:
@@ -143,12 +144,31 @@ def _parse_properties(block: str) -> dict[str, str]:
         if not line.startswith("#"):
             continue
         for match in _STAT_LINE.finditer(line[1:].strip()):
-            # Normalize whitespace in a matched key to underscores. For
-            # example, `Query time` becomes the output key `query_time`.
             key = re.sub(r"\s+", "_", match.group("key").strip().lower())
             if key not in _TECHNICAL_PROPERTIES:
                 properties[key] = match.group("value").strip()
     return properties
+
+
+def _record_from_block(block: str, save_sql: bool) -> dict[str, object] | None:
+    timestamp = _parse_timestamp(block)
+    if timestamp is None:
+        return None
+
+    record: dict[str, object] = _parse_properties(block)
+    record["timestamp"] = timestamp
+
+    schema_match = _SCHEMA_LINE.search(block)
+    if schema_match:
+        record["schema"] = schema_match.group(1)
+    else:
+        sql = _split_sql(block)
+        use_match = re.search(r"^use\s+([^;]+);", sql, re.IGNORECASE | re.MULTILINE)
+        if use_match:
+            record["schema"] = use_match.group(1).strip()
+
+    record["sqltext"] = _split_sql(block) if save_sql else ""
+    return record
 
 
 def read(filename: str | Path, save_sql: bool = True) -> pd.DataFrame:
@@ -156,34 +176,19 @@ def read(filename: str | Path, save_sql: bool = True) -> pd.DataFrame:
     data = {name: [] for name in COLUMN_NAMES}
 
     with _open_slow_log(filename) as stream:
-        text = stream.read()
+        for block_number, block in enumerate(
+            _iter_delimited_text(stream, _TIME_BLOCK_DELIMITER)
+        ):
+            # The splitter consumes the delimiter; restore the next block's
+            # header so timestamp parsing sees the same format as the first.
+            if block_number:
+                block = "# Time:" + block
+            record = _record_from_block(block, save_sql)
+            if record is None:
+                continue
 
-    # Split immediately before each timestamp header. For example, two
-    # consecutive entries may start with `# Time: 220714  0:00:10` and
-    # `# Time: 220714  0:00:50`, each beginning a separate query block.
-    blocks = re.split(r"(?=^#\s*Time:\s*)", text, flags=re.MULTILINE)
-    for block in blocks:
-        timestamp = _parse_timestamp(block)
-        if timestamp is None:
-            continue
-
-        record = _parse_properties(block)
-        record["timestamp"] = timestamp
-
-        schema_match = _SCHEMA_LINE.search(block)
-        if schema_match:
-            record["schema"] = schema_match.group(1)
-        else:
-            # Fallback for logs where schema appears in SQL rather than a
-            # comment; for example, a query can start with `use xforum_d;`.
-            use_match = re.search(r"^use\s+([^;]+);", _split_sql(block), re.IGNORECASE | re.MULTILINE)
-            if use_match:
-                record["schema"] = use_match.group(1).strip()
-
-        record["sqltext"] = _split_sql(block) if save_sql else ""
-
-        for name in COLUMN_NAMES:
-            data[name].append(record.get(name))
+            for name in COLUMN_NAMES:
+                data[name].append(record.get(name))
 
     frame = pd.DataFrame.from_dict(data)
 
