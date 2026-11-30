@@ -1,0 +1,98 @@
+/usr/sbin/mysqld, Version: 8.0.46 (MySQL Community Server - GPL). started with:
+Tcp port: 3306  Unix socket: /var/run/mysqld/[DOMAIN]
+Time                 Id Command    Argument
+# Time: 2026-11-28T21:05:44.287256Z
+# User@Host:  xforum[xforum] @ localhost []  Id: 36145163
+# Query_time: 2.221155  Lock_time: 0.000007 Rows_sent: 11  Rows_examined: 316430
+use xforum_d;
+SET timestamp=1795899942;
+SELECT `t`.*, FROM_UNIXTIME(t.post_date) as dateline, `u`.`username`, `u`.`user_id`, `up`.`user_id`, `up`.`first_name`, `up`.`last_name`, `up`.`photos`, `f`.`title` AS `forumtitle`
+FROM `xf_thread` `t`, `xf_user` `u`, `rf_user_profile` `up`, `xf_node` `f`
+WHERE (t.node_id in (38,137) AND t.discussion_state='visible' AND u.user_id=up.user_id AND u.user_id=t.user_id AND t.node_id=f.node_id) OR (t.node_id = 36 AND t.post_date < 1795727141 AND t.discussion_state='visible' AND u.user_id=up.user_id AND u.user_id=t.user_id AND t.node_id=f.node_id) OR (t.node_id = 105 AND t.post_date < 1795727141 AND t.discussion_state='visible' AND u.user_id=up.user_id AND u.user_id=t.user_id AND t.node_id=f.node_id)
+ORDER BY `t`.`post_date` DESC LIMIT 11;
+# Time: 2026-11-28T21:05:45.447591Z
+# User@Host:  xforum[xforum] @ localhost []  Id: 36145249
+# Query_time: 2.513268  Lock_time: 0.000003 Rows_sent: 60  Rows_examined: 220444
+SET timestamp=1795899942;
+SELECT `k`.`name`, `k`.`code`, `k`.`socr`, `k`.`GNINMB`
+FROM `rf_kladr` `k`
+WHERE (SUBSTRING([DOMAIN],6,7) <> '0000000') AND (([DOMAIN] REGEXP '^[0-9]{6}00000+') OR ([DOMAIN] REGEXP '^00000000000[0-9]{6}00000+'))
+ORDER BY `k`.`name`;
+# Time: 2026-11-28T21:07:39.901453Z
+# User@Host:  xforum[xforum] @ localhost []  Id: 36150904
+# Query_time: 2.574908  Lock_time: 0.000003 Rows_sent: 9  Rows_examined: 220393
+SET timestamp=1795900057;
+SELECT `k`.`name`, `k`.`code`, `k`.`socr`, `k`.`GNINMB`
+FROM `rf_kladr` `k`
+WHERE (SUBSTRING([DOMAIN],6,7) <> '0000000') AND (([DOMAIN] REGEXP '^78[0-9]{6}00000+') OR ([DOMAIN] REGEXP '^7800000000000[0-9]{6}00000+'))
+ORDER BY `k`.`name`;
+# Time: 2026-11-28T21:07:53.722402Z
+# User@Host:  xforum[xforum] @ localhost []  Id: 36151589
+# Query_time: 2.224595  Lock_time: 0.000002 Rows_sent: 16  Rows_examined: 220400
+SET timestamp=1795900071;
+SELECT `k`.`name`, `k`.`code`, `k`.`socr`, `k`.`GNINMB`
+FROM `rf_kladr` `k`
+WHERE (SUBSTRING([DOMAIN],6,7) <> '0000000') AND (([DOMAIN] REGEXP '^91[0-9]{6}00000+') OR ([DOMAIN] REGEXP '^9100000000000[0-9]{6}00000+'))
+ORDER BY `k`.`name`;
+# Time: 2026-11-28T21:08:10.291288Z
+# User@Host:  xforum[xforum] @ localhost []  Id: 36152317
+# Query_time: 2.227856  Lock_time: 0.000005 Rows_sent: 11  Rows_examined: 316430
+SET timestamp=1795900088;
+SELECT `t`.*, FROM_UNIXTIME(t.post_date) as dateline, `u`.`username`, `u`.`user_id`, `up`.`user_id`, `up`.`first_name`, `up`.`last_name`, `up`.`photos`, `f`.`title` AS `forumtitle`
+FROM `xf_thread` `t`, `xf_user` `u`, `rf_user_profile` `up`, `xf_node` `f`
+WHERE (t.node_id in (38,137) AND t.discussion_state='visible' AND u.user_id=up.user_id AND u.user_id=t.user_id AND t.node_id=f.node_id) OR (t.node_id = 36 AND t.post_date < 1795727287 AND t.discussion_state='visible' AND u.user_id=up.user_id AND u.user_id=t.user_id AND t.node_id=f.node_id) OR (t.node_id = 105 AND t.post_date < 1795727287 AND t.discussion_state='visible' AND u.user_id=up.user_id AND u.user_id=t.user_id AND t.node_id=f.node_id)
+ORDER BY `t`.`post_date` DESC LIMIT 11;
+# Time: 2026-11-28T21:13:00.059414Z
+# User@Host:  xforum[xforum] @ localhost []  Id: 36160765
+# Query_time: 1.842914  Lock_time: 1.842554 Rows_sent: 0  Rows_examined: 1
+SET timestamp=1795900378;
+UPDATE `rf_user_profile` SET `profile_visits`=`profile_visits`+1 WHERE user_id=133751;
+# Time: 2026-11-28T21:13:00.064761Z
+# User@Host:  xforum[xforum] @ localhost []  Id: 36160766
+# Query_time: 1.931777  Lock_time: 0.000005 Rows_sent: 11  Rows_examined: 316430
+SET timestamp=1795900378;
+SELECT `t`.*, FROM_UNIXTIME(t.post_date) as dateline, `u`.`username`, `u`.`user_id`, `up`.`user_id`, `up`.`first_name`, `up`.`last_name`, `up`.`photos`, `f`.`title` AS `forumtitle`
+FROM `xf_thread` `t`, `xf_user` `u`, `rf_user_profile` `up`, `xf_node` `f`
+WHERE (t.node_id in (38,137) AND t.discussion_state='visible' AND u.user_id=up.user_id AND u.user_id=t.user_id AND t.node_id=f.node_id) OR (t.node_id = 36 AND t.post_date < 1795727577 AND t.discussion_state='visible' AND u.user_id=up.user_id AND u.user_id=t.user_id AND t.node_id=f.node_id) OR (t.node_id = 105 AND t.post_date < 1795727577 AND t.discussion_state='visible' AND u.user_id=up.user_id AND u.user_id=t.user_id AND t.node_id=f.node_id)
+ORDER BY `t`.`post_date` DESC LIMIT 11;
+# Time: 2026-11-28T21:17:17.229584Z
+# User@Host:  xforum[xforum] @ localhost []  Id: 36167163
+# Query_time: 2.196203  Lock_time: 0.000002 Rows_sent: 9  Rows_examined: 220393
+SET timestamp=1795900635;
+SELECT `k`.`name`, `k`.`code`, `k`.`socr`, `k`.`GNINMB`
+FROM `rf_kladr` `k`
+WHERE (SUBSTRING([DOMAIN],6,7) <> '0000000') AND (([DOMAIN] REGEXP '^78[0-9]{6}00000+') OR ([DOMAIN] REGEXP '^7800000000000[0-9]{6}00000+'))
+ORDER BY `k`.`name`;
+# Time: 2026-11-28T21:17:41.206112Z
+# User@Host:  xforum[xforum] @ localhost []  Id: 36167818
+# Query_time: 1.946043  Lock_time: 0.000006 Rows_sent: 11  Rows_examined: 316430
+SET timestamp=1795900659;
+SELECT `t`.*, FROM_UNIXTIME(t.post_date) as dateline, `u`.`username`, `u`.`user_id`, `up`.`user_id`, `up`.`first_name`, `up`.`last_name`, `up`.`photos`, `f`.`title` AS `forumtitle`
+FROM `xf_thread` `t`, `xf_user` `u`, `rf_user_profile` `up`, `xf_node` `f`
+WHERE (t.node_id in (38,137) AND t.discussion_state='visible' AND u.user_id=up.user_id AND u.user_id=t.user_id AND t.node_id=f.node_id) OR (t.node_id = 36 AND t.post_date < 1795727858 AND t.discussion_state='visible' AND u.user_id=up.user_id AND u.user_id=t.user_id AND t.node_id=f.node_id) OR (t.node_id = 105 AND t.post_date < 1795727858 AND t.discussion_state='visible' AND u.user_id=up.user_id AND u.user_id=t.user_id AND t.node_id=f.node_id)
+ORDER BY `t`.`post_date` DESC LIMIT 11;
+# Time: 2026-11-28T21:17:57.985103Z
+# User@Host:  xforum[xforum] @ localhost []  Id: 36168244
+# Query_time: 1.343504  Lock_time: 1.343115 Rows_sent: 0  Rows_examined: 1
+SET timestamp=1795900676;
+UPDATE `rf_user_profile` SET `profile_visits`=`profile_visits`+1 WHERE user_id=81796;
+# Time: 2026-11-28T21:17:57.985625Z
+# User@Host:  xforum[xforum] @ localhost []  Id: 36168135
+# Query_time: 6.570994  Lock_time: 0.000006 Rows_sent: 10  Rows_examined: 423157
+SET timestamp=1795900671;
+SELECT up.user_id, count(up.user_id) as companies_quantity, up.first_name, up.last_name, up.opt_name_display_type, [DOMAIN], [DOMAIN], (up.thanks_count + u.reaction_score) as thanks_count, up.topics_count, up.comments_count, up.opt_name_display_type, [DOMAIN], (SELECT count(*) FROM xf_thread WHERE user_id = up.user_id AND discussion_state = "visible" AND node_id <> 102) AS threads_count, c.bc_name, c.company_id, [DOMAIN]
+FROM `rf_user_profile` `up`
+JOIN `xf_user` `u` ON u.user_id = up.user_id
+LEFT JOIN `rf_company_members` `cm` ON up.user_id = cm.member_id
+LEFT JOIN `rf_company` `c` ON c.company_id = cm.company_id AND c.bc_status IN ("visible", "modified")
+WHERE u.is_banned <> 1 AND u.user_id <> 41484
+GROUP BY `up`.`user_id`
+ORDER BY `thanks_count` DESC LIMIT 10;
+# Time: 2026-11-28T21:27:09.773059Z
+# User@Host:  xforum[xforum] @ localhost []  Id: 36181530
+# Query_time: 2.127557  Lock_time: 0.000002 Rows_sent: 9  Rows_examined: 220393
+SET timestamp=1795901227;
+SELECT `k`.`name`, `k`.`code`, `k`.`socr`, `k`.`GNINMB`
+FROM `rf_kladr` `k`
+WHERE (SUBSTRING([DOMAIN],6,7) <> '0000000') AND (([DOMAIN] REGEXP '^78[0-9]{6}00000+') OR ([DOMAIN] REGEXP '^7800000000000[0-9]{6}00000+'))
+ORDER BY `k`.`name`;

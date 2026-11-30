@@ -1,0 +1,42 @@
+/usr/sbin/mysqld, Version: 10.1.48-MariaDB-0+deb9u2 (Debian 9.13). started with:
+Tcp port: 3306  Unix socket: /var/run/mysqld/[DOMAIN]
+Time                 Id Command    Argument
+# Time: 261129 20:00:03
+# User@Host: oldserver[oldserver] @ localhost []
+# Thread_id: 105186604  Schema: forum  QC_hit: No
+# Query_time: 1.035716  Lock_time: 0.000066  Rows_sent: 0  Rows_examined: 328594
+# Rows_affected: 76  Bytes_sent: 54
+SET timestamp=1795971603;
+update user set usergroupid=2
+where
+usergroupid = 3
+  AND
+  phonenumber is null
+  AND
+  find_in_set('38', membergroupids);
+# Time: 261129 20:00:04
+# User@Host: oldserver[oldserver] @ localhost []
+# Thread_id: 105186604  Schema: forum  QC_hit: No
+# Query_time: 1.177014  Lock_time: 0.000075  Rows_sent: 0  Rows_examined: 328594
+# Rows_affected: 76  Bytes_sent: 54
+SET timestamp=1795971604;
+update user set usergroupid=3
+where
+usergroupid = 2
+  AND
+  joindate > UNIX_TIMESTAMP('2014-09-01 00:00:00')
+  AND
+  ! find_in_set('37', membergroupids);
+# Time: 261129 20:01:02
+# User@Host: oldserver[oldserver] @ localhost []
+# Thread_id: 105188331  Schema: forum  QC_hit: No
+# Query_time: 1.042084  Lock_time: 0.000080  Rows_sent: 0  Rows_examined: 328594
+# Rows_affected: 0  Bytes_sent: 52
+SET timestamp=1795971662;
+update user set usergroupid=2
+where
+usergroupid = 3
+  AND
+  find_in_set('37', membergroupids)
+  AND
+  find_in_set('38', membergroupids);

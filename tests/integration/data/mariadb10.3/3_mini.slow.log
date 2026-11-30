@@ -1,0 +1,51 @@
+/usr/sbin/mysqld, Version: 10.3.34-MariaDB-0+deb10u1-log (Debian 10). started with:
+Tcp port: 3306  Unix socket: /run/mysqld/[DOMAIN]
+Time            Id Command  Argument
+# Time: 220714  0:00:10
+# User@Host: boldserver[boldserver] @ localhost []
+# Thread_id: 1576235  Schema: boldb  QC_hit: No
+# Query_time: 8.830811  Lock_time: 0.000167  Rows_sent: 100  Rows_examined: 1766939
+# Rows_affected: 0  Bytes_sent: 344376
+# Tmp_tables: 3  Tmp_disk_tables: 2  Tmp_table_sizes: 543612928
+# Full_scan: Yes  Full_join: No  Tmp_table: Yes  Tmp_table_on_disk: Yes
+# Filesort: Yes  Filesort_on_disk: No  Merge_passes: 0  Priority_queue: Yes
+use boldb;
+SET timestamp=1657746010;
+SELECT
+                r.`id` "ransom", r.`purchase`, r.`serial` "ransom_serial", r.`alterhead` "ransom_alterhead",
+                r.`conditions` "ransom_conditions", r.`status` "ransom_status", r.`dateadd` "ransom_dateadd",
+                p.`name` "purchase_name", p.`descr` "purchase_descr",
+                p.`userid` "purchase_userid", prof.`username` "purchase_username",
+                part.`sysname` "part_sysname", rub.`sysname` "rubric_sysname",
+                GROUP_CONCAT(photo.`name` ORDER BY photo.`id`) "photos"
+            FROM `ransom` r
+            INNER JOIN `purchase` p ON (r.`purchase` = p.`id`)
+            INNER JOIN `profile` prof ON (p.`userid` = prof.`userid`)
+            INNER JOIN `part` ON (p.`part` = part.`id`)
+            LEFT JOIN `rubric` rub ON (p.`rubric` = rub.`id`)
+            LEFT JOIN `photo` ON (photo.`board` = 1 AND photo.`owner` = p.`id`)
+            WHERE p.`show` = 1
+AND p.`noindex` = 0
+AND r.`status` < 8
+            GROUP BY r.`id`
+            ORDER BY r.`lastcommentdate` DESC
+            LIMIT 100;
+# Time: 220714  0:00:50
+# User@Host: boldserver[boldserver] @ localhost []
+# Thread_id: 1576235  Schema: boldb  QC_hit: No
+# Query_time: 4.247077  Lock_time: 0.000035  Rows_sent: 0  Rows_examined: 419515
+# Rows_affected: 2049  Bytes_sent: 13
+SET timestamp=1657746050;
+DELETE FROM `email_queue`
+            WHERE
+                `status` = 1
+                AND `date` <= "2022-01-14 00:00:46";
+# Time: 220714  0:01:16
+# User@Host: boldserver[boldserver] @ localhost []
+# Thread_id: 1576235  Schema: boldb  QC_hit: No
+# Query_time: 26.290702  Lock_time: 0.000078  Rows_sent: 0  Rows_examined: 224044
+# Rows_affected: 224044  Bytes_sent: 14
+SET timestamp=1657746076;
+DELETE FROM `spactionlog`.`log_action`
+            WHERE `date` < "2022-06-14";
+
