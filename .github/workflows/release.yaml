@@ -1,0 +1,90 @@
+# Manual release of the Python source distribution as a .tar.gz asset.
+#
+# HOW TO CREATE A RELEASE
+# 1. Update the version in pyproject.toml, for example: version = "0.1.1".
+# 2. Do not create git tag manually. Commit and push that change to the master branch. Make sure the commit
+#    contains everything you want included in the release.
+# 3. In the Github Actions workflow list on the left, select “Release (source tar.gz)”.
+# 4. Click “Run workflow”, select the master branch, and enter the exact same
+#    version as in pyproject.toml, without the leading "v" (for example, 0.1.1).
+# 5. Click the green “Run workflow” button.
+#
+# The workflow builds a Python source distribution (.tar.gz), creates the
+# Git tag v<version> at the commit selected for this run, creates a GitHub
+# Release for that tag, and attaches the .tar.gz file to the release.
+# For example, version 0.1.1 creates tag v0.1.1.
+#
+# Each release needs a new version and a new tag. A tag that already exists
+# cannot be reused by this workflow.
+#
+# This workflow does not publish to PyPI.
+#
+name: Release (source tar.gz)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version; must match project.version in pyproject.toml (for example, 0.1.1)"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build and publish source archive
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out release commit
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Validate release branch, version, and tag
+        env:
+          VERSION: ${{ inputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          if [[ "$GITHUB_REF" != "refs/heads/master" ]]; then
+            echo "Releases must be run from the master branch (selected ref: $GITHUB_REF)." >&2
+            exit 1
+          fi
+
+          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([.-][A-Za-z0-9.-]+)?$ ]]; then
+            echo "Version must look like 0.1.1 or 0.1.1rc1; got: $VERSION" >&2
+            exit 1
+          fi
+
+          PROJECT_VERSION="$(python -c 'import tomllib; print(tomllib.load(open("pyproject.toml", "rb"))["project"]["version"])')"
+          if [[ "$VERSION" != "$PROJECT_VERSION" ]]; then
+            echo "Input version ($VERSION) must match pyproject.toml ($PROJECT_VERSION)." >&2
+            exit 1
+          fi
+
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null 2>&1; then
+            echo "Tag v$VERSION already exists. Update the project version before creating another release." >&2
+            exit 1
+          fi
+
+      - name: Build source distribution
+        run: |
+          python -m pip install --upgrade build
+          python -m build --sdist
+
+      - name: Create GitHub Release and attach tar.gz
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          gh release create "v$VERSION" dist/*.tar.gz \
+            --title "v$VERSION" \
+            --generate-notes \
+            --target "$GITHUB_SHA"
