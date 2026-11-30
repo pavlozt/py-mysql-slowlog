@@ -1,0 +1,98 @@
+name: Tests
+
+on:
+  push:
+    branches: [master, dev]
+  pull_request:
+    branches: [master, dev]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  checks: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.13", "3.15"]
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+
+      - name: Check commit message for CI skip marker
+        id: commit-message
+        shell: bash
+        run: |
+          message="$(git log -1 --format=%B)"
+          if grep -Fq '[skip ci]' <<< "$message"; then
+            echo 'skip=true' >> "$GITHUB_OUTPUT"
+            echo 'Skipping tests because the commit message contains [skip ci].'
+          else
+            echo 'skip=false' >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Set up Python ${{ matrix.python-version }}
+        if: steps.commit-message.outputs.skip != 'true'
+        uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install test dependencies
+        if: steps.commit-message.outputs.skip != 'true'
+        run: python -m pip install -e ".[dev]"
+
+      - name: Run Pytest with coverage
+        if: steps.commit-message.outputs.skip != 'true'
+        run: >-
+          pytest
+          --cov=mysqlslowlog
+          --cov-branch
+          --cov-report=term-missing
+          --cov-report=xml:coverage.xml
+          --junitxml=pytest-report.xml
+
+      - name: Publish coverage summary
+        if: always() && steps.commit-message.outputs.skip != 'true'
+        shell: bash
+        run: |
+          {
+            echo "## Coverage — Python ${{ matrix.python-version }}"
+            echo
+            echo '```text'
+            coverage report --show-missing
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish Unit Test Results
+        uses: dorny/test-reporter@v3
+        if: always() && steps.commit-message.outputs.skip != 'true'
+        with:
+          name: Pytest Results
+          path: pytest-report.xml
+          reporter: python-xunit
+          fail-on-empty: false
+
+      - name: Upload Python 3.11 coverage to Codecov
+        if: matrix.python-version == '3.11' && steps.commit-message.outputs.skip != 'true'
+        uses: codecov/codecov-action@v5
+        with:
+          files: ./coverage.xml
+          token: ${{ secrets.CODECOV_TOKEN }}
+
+      - name: Upload JUnit and coverage reports
+        if: always() && steps.commit-message.outputs.skip != 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports-${{ matrix.python-version }}
+          path: |
+            pytest-report.xml
+            coverage.xml
+          if-no-files-found: ignore
