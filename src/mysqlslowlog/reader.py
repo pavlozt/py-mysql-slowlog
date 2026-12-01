@@ -13,10 +13,8 @@ import pandas as pd
 READ_CHUNK_SIZE = 65_536
 
 # Output columns are grouped by their resulting pandas type. For example, a
-# slow-log entry can contain:
-# # Time: 220716  0:00:02`, `Schema: boldb` and a
-# SELECT statement (strings), `Rows_sent: 100` (integer), `Query_time: 1.326844`
-# (float), and `Full_scan: No` (boolean).
+# slow-log entry can contain a timestamp, schema and SQL statement (strings),
+# Rows_sent (integer), Query_time (float), and Full_scan (boolean).
 COLUMN_NAMES_TIMESTAMP = ["timestamp"]
 COLUMN_NAMES_STRING = ["schema", "sqltext"]
 COLUMN_NAMES_INTEGER = [
@@ -38,8 +36,7 @@ COLUMN_NAMES_BOOLEAN = [
     "filesort",
     "filesort_on_disk",
 ]
-# Combine the typed groups above into the stable DataFrame column order; for
-# example, slow-log stats include `Query_time` and `Filesort_on_disk`.
+# Keep a stable DataFrame column order by combining the typed groups above.
 COLUMN_NAMES = (
     COLUMN_NAMES_TIMESTAMP
     + COLUMN_NAMES_STRING
@@ -48,9 +45,9 @@ COLUMN_NAMES = (
     + COLUMN_NAMES_BOOLEAN
 )
 
-# Stat keys include output columns plus common slow-log metadata. For example:
-# # Thread_id: 1576235  Schema: boldb  QC_hit: No` demonstrates metadata keys;
-# stats lines use keys such as `Rows_sent` and `Query_time`.
+# Stat keys include output columns plus common slow-log metadata. For example,
+# a Thread_id / Schema / QC_hit line contains metadata; stats lines use keys
+# such as Query_time and Rows_sent.
 _STAT_KEYS = set(COLUMN_NAMES) | {
     "user@host",
     "thread_id",
@@ -58,14 +55,12 @@ _STAT_KEYS = set(COLUMN_NAMES) | {
     "id",
     "priority_queue",
 }
-# Escape key punctuation and allow either spaces or underscores in key names.
-# Thus `Rows_sent:` is matched, as would be `Rows sent:`.
+# Accept spaces or underscores in property names (e.g. Rows sent / Rows_sent).
 _STAT_KEY_PATTERN = "|".join(
     re.escape(key).replace("_", r"[\s_]+")
     for key in sorted(_STAT_KEYS, key=len, reverse=True)
 )
 # Capture each key/value pair up to the next recognized key or end of line.
-# Example: `Query_time: 1.326844  Lock_time: 0.000244 Rows_sent: 100`.
 _STAT_LINE = re.compile(
     rf"(?P<key>{_STAT_KEY_PATTERN}):\s*"
     rf"(?P<value>.*?)(?=\s+(?:{_STAT_KEY_PATTERN}):\s*|$)",
@@ -75,12 +70,15 @@ _STAT_LINE = re.compile(
 _ISO_TIME = re.compile(r"^#\s*Time:\s*(\d{4}-\d{2}-\d{2}T[^\s]+)", re.MULTILINE)
 # Legacy timestamp example: `# Time: 220716  0:00:02`.
 _LEGACY_TIME = re.compile(r"^#\s*Time:\s*(\d{6})\s+(\d{1,2}:\d{2}:\d{2})", re.MULTILINE)
-# Find schema in a comment line; for example, `# Thread_id: 414264  Schema: boldb  QC_hit: No`.
+# Schema is usually present in a comment line alongside Thread_id and QC_hit.
 _SCHEMA_LINE = re.compile(r"(?:^|\s)Schema:\s*([^\s]+)", re.MULTILINE)
-# Remove a SQL USE directive, including its terminating semicolon; example: `use bvfsp;`.
-_USE_DATABASE = re.compile(r"\n?use\s+([^;]+);", re.IGNORECASE)
-# Remove the timestamp-setting statement from query text; example: `SET timestamp=1657918802;`.
-_SET_TIMESTAMP = re.compile(r"\n?SET\s+timestamp\s*=\s*\d+;", re.IGNORECASE)
+# Ignore the USE database directive and MySQL's per-query timestamp directive
+# when collecting SQL text. They are log metadata, not query statements.
+_USE_DATABASE = re.compile(r"^[ \t]*use\s+[^;]+;[ \t]*", re.IGNORECASE | re.MULTILINE)
+_SET_TIMESTAMP = re.compile(r"^[ \t]*SET\s+timestamp\s*=\s*\d+;[ \t]*", re.IGNORECASE | re.MULTILINE)
+_SET_TIMESTAMP_VALUE = re.compile(r"^[ \t]*SET\s+timestamp\s*=\s*(\d+);", re.IGNORECASE | re.MULTILINE)
+_SET_TIMESTAMP_LINE = re.compile(r"(?m)^[ \t]*SET\s+timestamp\s*=\s*\d+;[ \t]*")
+_USER_HOST_LINE = re.compile(r"(?m)^#\s*User@Host:")
 _TECHNICAL_PROPERTIES = {"user@host", "thread_id"}
 _TIME_BLOCK_DELIMITER = "\n# Time:"
 
@@ -111,6 +109,7 @@ def _open_slow_log(filename: str | Path) -> TextIO:
 def _parse_timestamp(block: str) -> pd.Timestamp | None:
     iso_match = _ISO_TIME.search(block)
     if iso_match:
+        # MySQL 8 writes UTC timestamps; return a timezone-naive UTC value.
         return pd.to_datetime(iso_match.group(1), utc=True).tz_localize(None)
 
     legacy_match = _LEGACY_TIME.search(block)
@@ -126,12 +125,30 @@ def _parse_timestamp(block: str) -> pd.Timestamp | None:
     return pd.Timestamp(datetime(year, month, day, hour, minute, second))
 
 
+def _parse_unix_timestamp(block: str, offset: pd.Timedelta = pd.Timedelta(0)) -> pd.Timestamp | None:
+    """Parse SET timestamp and align it to the timezone shown by # Time."""
+    match = _SET_TIMESTAMP_VALUE.search(block)
+    if not match:
+        return None
+    try:
+        timestamp = pd.to_datetime(int(match.group(1)), unit="s", utc=True).tz_localize(None)
+    except (OverflowError, ValueError):
+        return None
+    return timestamp + offset
+
+
+def _timestamp_offset(block: str) -> pd.Timedelta:
+    """Match Unix SET timestamps to the slow-log server's displayed timezone."""
+    displayed = _parse_timestamp(block)
+    unix = _parse_unix_timestamp(block)
+    if displayed is None or unix is None:
+        return pd.Timedelta(0)
+    return displayed - unix
+
+
 def _split_sql(block: str) -> str:
     lines = block.splitlines()
-    sql_lines: list[str] = []
-    for line in lines:
-        if not line.startswith("#"):
-            sql_lines.append(line)
+    sql_lines = [line for line in lines if not line.startswith("#")]
     sql = "\n".join(sql_lines).strip()
     sql = _USE_DATABASE.sub("", sql)
     sql = _SET_TIMESTAMP.sub("", sql)
@@ -150,8 +167,29 @@ def _parse_properties(block: str) -> dict[str, str]:
     return properties
 
 
-def _record_from_block(block: str, save_sql: bool) -> dict[str, object] | None:
-    timestamp = _parse_timestamp(block)
+def _iter_sql_events(block: str) -> Iterator[str]:
+    """Split a time block into records using event headers or SET timestamps."""
+    user_headers = [match.start() for match in _USER_HOST_LINE.finditer(block)]
+    if len(user_headers) > 1:
+        starts = [0, *user_headers[1:]]
+    else:
+        set_timestamps = [match.start() for match in _SET_TIMESTAMP_LINE.finditer(block)]
+        if len(set_timestamps) < 2:
+            yield block
+            return
+        # Some MariaDB logs omit repeated User@Host headers. In those blocks,
+        # each SET timestamp marks the next SQL event.
+        starts = [0, *set_timestamps[1:]]
+
+    for index, start in enumerate(starts):
+        end = starts[index + 1] if index + 1 < len(starts) else len(block)
+        yield block[start:end].rstrip()
+
+
+def _record_from_block(
+    block: str, save_sql: bool, timestamp_offset: pd.Timedelta = pd.Timedelta(0)
+) -> dict[str, object] | None:
+    timestamp = _parse_unix_timestamp(block, timestamp_offset) or _parse_timestamp(block)
     if timestamp is None:
         return None
 
@@ -167,7 +205,10 @@ def _record_from_block(block: str, save_sql: bool) -> dict[str, object] | None:
         if use_match:
             record["schema"] = use_match.group(1).strip()
 
-    record["sqltext"] = _split_sql(block) if save_sql else ""
+    sql = _split_sql(block)
+    if not sql:
+        return None
+    record["sqltext"] = sql if save_sql else ""
     return record
 
 
@@ -183,16 +224,18 @@ def read(filename: str | Path, save_sql: bool = True) -> pd.DataFrame:
             # header so timestamp parsing sees the same format as the first.
             if block_number:
                 block = "# Time:" + block
-            record = _record_from_block(block, save_sql)
-            if record is None:
-                continue
+            offset = _timestamp_offset(block)
 
-            for name in COLUMN_NAMES:
-                data[name].append(record.get(name))
+            for event in _iter_sql_events(block):
+                record = _record_from_block(event, save_sql, offset)
+                if record is None:
+                    continue
+                for name in COLUMN_NAMES:
+                    data[name].append(record.get(name))
 
     frame = pd.DataFrame.from_dict(data)
 
-    bool_replace_map = {"No": False, "Yes": True}
+    bool_replace_map = {"No": False, "False": False, "Yes": True, "True": True}
     for name in COLUMN_NAMES_BOOLEAN:
         frame[name] = frame[name].map(bool_replace_map).fillna(False).astype("bool")
 

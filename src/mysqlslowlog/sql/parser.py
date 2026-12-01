@@ -4,7 +4,7 @@ import re
 
 from .types import SQLAnalysis
 
-_STATEMENT_TYPES = {"select", "update", "delete", "replace"}
+_STATEMENT_TYPES = {"select", "insert", "update", "delete", "replace"}
 
 
 def _statement_keyword(sql: str) -> str:
@@ -26,7 +26,7 @@ def _statement_keyword(sql: str) -> str:
             depth = max(0, depth - 1)
         elif depth == 0 and value.casefold() in _STATEMENT_TYPES:
             return value.casefold()
-    return keyword
+    return "other"
 
 
 def parse_sql(sql: str) -> SQLAnalysis:
