@@ -1,0 +1,182 @@
+
+# 200ms user time, 10ms system time, 38.49M rss, 45.50M vsz
+# Current date: Mon Nov 30 22:50:11 2026
+# Hostname: pwlbook
+# Files: mariadb10.3/2_mini.slow.log
+# Overall: 4 total, 3 unique, 0.01 QPS, 0.16x concurrency ________________
+# Time range: 2022-07-14 00:00:10 to 00:05:10
+# Attribute          total     min     max     avg     95%  stddev  median
+# ============     ======= ======= ======= ======= ======= ======= =======
+# Exec time            48s      4s     26s     12s     26s      8s      8s
+# Lock time          475us    35us   195us   118us   194us    63us   177us
+# Rows sent            200       0     100      50   97.36   48.68   97.36
+# Rows examine       3.98M 218.79k   1.69M 1019.88k   1.61M 672.51k   1.61M
+# Rows affecte     220.79k       0 218.79k  55.20k 211.82k  91.44k 106.89k
+# Bytes sent       676.87k      13 340.54k 169.22k 328.61k 164.30k 328.61k
+# Merge passes           0       0       0       0       0       0       0
+# Tmp tables             6       3       3       3       3       0       3
+# Tmp disk tbl           4       2       2       2       2       0       2
+# Tmp tbl size       1.01G 518.29M 518.43M 518.36M 518.43M 101.82k 518.36M
+# Query size         2.26k      78   1.03k  577.50 1012.63  457.90 1012.63
+# Boolean:
+# Filesort     100% yes,   0% no
+# Full scan    100% yes,   0% no
+# Priority que 100% yes,   0% no
+# Tmp table    100% yes,   0% no
+# Tmp table on 100% yes,   0% no
+
+# Profile
+# Rank Query ID                            Response time Calls R/Call  V/M
+# ==== =================================== ============= ===== ======= ===
+#    1 0x6D470AC0F737FBC1C826C16B12BD1789  26.2907 54.9%     1 26.2907  0.00 DELETE spactionlog.log_action
+#    2 0x03F3623F41C745539EEBB92805F29DAF  17.3231 36.2%     2  8.6616  0.01 SELECT ransom purchase profile part rubric photo
+#    3 0xCF14CC567B43E2F6F855809C51DC3A56   4.2471  8.9%     1  4.2471  0.00 DELETE email_queue
+
+# Query 1: 0 QPS, 0x concurrency, ID 0x6D470AC0F737FBC1C826C16B12BD1789 at byte 2117
+# This item is included in the report because it matches --limit.
+# Scores: V/M = 0.00
+# Time range: all events occurred at 2022-07-14 00:01:16
+# Attribute    pct   total     min     max     avg     95%  stddev  median
+# ============ === ======= ======= ======= ======= ======= ======= =======
+# Count         25       1
+# Exec time     54     26s     26s     26s     26s     26s       0     26s
+# Lock time     16    78us    78us    78us    78us    78us       0    78us
+# Rows sent      0       0       0       0       0       0       0       0
+# Rows examine   5 218.79k 218.79k 218.79k 218.79k 218.79k       0 218.79k
+# Rows affecte  99 218.79k 218.79k 218.79k 218.79k 218.79k       0 218.79k
+# Bytes sent     0      14      14      14      14      14       0      14
+# Query size     3      78      78      78      78      78       0      78
+# String:
+# Databases    boldb
+# Hosts        localhost
+# Users        boldserver
+# Query_time distribution
+#   1us
+#  10us
+# 100us
+#   1ms
+#  10ms
+# 100ms
+#    1s
+#  10s+  ################################################################
+# Tables
+#    SHOW TABLE STATUS FROM `spactionlog` LIKE 'log_action'\G
+#    SHOW CREATE TABLE `spactionlog`.`log_action`\G
+DELETE FROM `spactionlog`.`log_action`
+            WHERE `date` < "2022-06-14"\G
+# Converted for EXPLAIN
+# EXPLAIN /*!50100 PARTITIONS*/
+select * from  `spactionlog`.`log_action`
+            WHERE `date` < "2022-06-14"\G
+
+# Query 2: 0.01 QPS, 0.06x concurrency, ID 0x03F3623F41C745539EEBB92805F29DAF at byte 0
+# This item is included in the report because it matches --limit.
+# Scores: V/M = 0.01
+# Time range: 2022-07-14 00:00:10 to 00:05:10
+# Attribute    pct   total     min     max     avg     95%  stddev  median
+# ============ === ======= ======= ======= ======= ======= ======= =======
+# Count         50       2
+# Exec time     36     17s      8s      9s      9s      9s   239ms      9s
+# Lock time     76   362us   167us   195us   181us   195us    19us   181us
+# Rows sent    100     200     100     100     100     100       0     100
+# Rows examine  84   3.37M   1.69M   1.69M   1.69M   1.69M   14.14   1.69M
+# Rows affecte   0       0       0       0       0       0       0       0
+# Bytes sent    99 676.84k 336.30k 340.54k 338.42k 340.54k   2.99k 338.42k
+# Merge passes   0       0       0       0       0       0       0       0
+# Tmp tables   100       6       3       3       3       3       0       3
+# Tmp disk tbl 100       4       2       2       2       2       0       2
+# Tmp tbl size 100   1.01G 518.29M 518.43M 518.36M 518.43M 101.82k 518.36M
+# Query size    91   2.06k   1.03k   1.03k   1.03k   1.03k       0   1.03k
+# Boolean:
+# Filesort     100% yes,   0% no
+# Full scan    100% yes,   0% no
+# Priority que 100% yes,   0% no
+# Tmp table    100% yes,   0% no
+# Tmp table on 100% yes,   0% no
+# String:
+# Databases    boldb
+# Hosts        localhost
+# Users        boldserver
+# Query_time distribution
+#   1us
+#  10us
+# 100us
+#   1ms
+#  10ms
+# 100ms
+#    1s  ################################################################
+#  10s+
+# Tables
+#    SHOW TABLE STATUS FROM `boldb` LIKE 'ransom'\G
+#    SHOW CREATE TABLE `boldb`.`ransom`\G
+#    SHOW TABLE STATUS FROM `boldb` LIKE 'purchase'\G
+#    SHOW CREATE TABLE `boldb`.`purchase`\G
+#    SHOW TABLE STATUS FROM `boldb` LIKE 'profile'\G
+#    SHOW CREATE TABLE `boldb`.`profile`\G
+#    SHOW TABLE STATUS FROM `boldb` LIKE 'part'\G
+#    SHOW CREATE TABLE `boldb`.`part`\G
+#    SHOW TABLE STATUS FROM `boldb` LIKE 'rubric'\G
+#    SHOW CREATE TABLE `boldb`.`rubric`\G
+#    SHOW TABLE STATUS FROM `boldb` LIKE 'photo'\G
+#    SHOW CREATE TABLE `boldb`.`photo`\G
+# EXPLAIN /*!50100 PARTITIONS*/
+SELECT
+                r.`id` "ransom", r.`purchase`, r.`serial` "ransom_serial", r.`alterhead` "ransom_alterhead",
+                r.`conditions` "ransom_conditions", r.`status` "ransom_status", r.`dateadd` "ransom_dateadd",
+                p.`name` "purchase_name", p.`descr` "purchase_descr",
+                p.`userid` "purchase_userid", prof.`username` "purchase_username",
+                part.`sysname` "part_sysname", rub.`sysname` "rubric_sysname",
+                GROUP_CONCAT(photo.`name` ORDER BY photo.`id`) "photos"
+            FROM `ransom` r
+            INNER JOIN `purchase` p ON (r.`purchase` = p.`id`)
+            INNER JOIN `profile` prof ON (p.`userid` = prof.`userid`)
+            INNER JOIN `part` ON (p.`part` = part.`id`)
+            LEFT JOIN `rubric` rub ON (p.`rubric` = rub.`id`)
+            LEFT JOIN `photo` ON (photo.`board` = 1 AND photo.`owner` = p.`id`)
+            WHERE p.`show` = 1
+AND p.`noindex` = 0
+AND r.`status` < 8
+            GROUP BY r.`id`
+            ORDER BY r.`lastcommentdate` DESC
+            LIMIT 100\G
+
+# Query 3: 0 QPS, 0x concurrency, ID 0xCF14CC567B43E2F6F855809C51DC3A56 at byte 1723
+# This item is included in the report because it matches --limit.
+# Scores: V/M = 0.00
+# Time range: all events occurred at 2022-07-14 00:00:50
+# Attribute    pct   total     min     max     avg     95%  stddev  median
+# ============ === ======= ======= ======= ======= ======= ======= =======
+# Count         25       1
+# Exec time      8      4s      4s      4s      4s      4s       0      4s
+# Lock time      7    35us    35us    35us    35us    35us       0    35us
+# Rows sent      0       0       0       0       0       0       0       0
+# Rows examine  10 409.68k 409.68k 409.68k 409.68k 409.68k       0 409.68k
+# Rows affecte   0   2.00k   2.00k   2.00k   2.00k   2.00k       0   2.00k
+# Bytes sent     0      13      13      13      13      13       0      13
+# Query size     5     124     124     124     124     124       0     124
+# String:
+# Databases    boldb
+# Hosts        localhost
+# Users        boldserver
+# Query_time distribution
+#   1us
+#  10us
+# 100us
+#   1ms
+#  10ms
+# 100ms
+#    1s  ################################################################
+#  10s+
+# Tables
+#    SHOW TABLE STATUS FROM `boldb` LIKE 'email_queue'\G
+#    SHOW CREATE TABLE `boldb`.`email_queue`\G
+DELETE FROM `email_queue`
+            WHERE
+                `status` = 1
+                AND `date` <= "2022-01-14 00:00:46"\G
+# Converted for EXPLAIN
+# EXPLAIN /*!50100 PARTITIONS*/
+select * from  `email_queue`
+            WHERE
+                `status` = 1
+                AND `date` <= "2022-01-14 00:00:46"\G

@@ -9,6 +9,7 @@ from mysqlslowlog import parse_sql
     ("sql", "expected_type"),
     [
         ("SELECT id FROM users", "select"),
+        ("INSERT INTO users (id) VALUES (1)", "insert"),
         ("UPDATE users SET active = 1", "update"),
         ("DELETE FROM users WHERE id = 1", "delete"),
         ("REPLACE INTO users (id) VALUES (1)", "replace"),
@@ -48,6 +49,7 @@ def test_parse_sql_classification_ignores_keyword_case(keyword: str) -> None:
         ("WITH first_set AS (SELECT 1), second_set AS (DELETE FROM old) SELECT * FROM second_set", "select"),
         ("WITH changed AS (UPDATE users SET active = 1) SELECT * FROM changed", "select"),
         ("WITH changed AS (UPDATE users SET active = 1) DELETE FROM users", "delete"),
+        ("WITH recent AS (SELECT id FROM events) INSERT INTO archive SELECT id FROM recent", "insert"),
         ("SELECT 'WITH UPDATE DELETE' AS text", "select"),
         ("SELECT 1 /* UPDATE users */", "select"),
     ],

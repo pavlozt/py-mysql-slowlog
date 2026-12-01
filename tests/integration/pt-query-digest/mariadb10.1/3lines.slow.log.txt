@@ -1,0 +1,161 @@
+
+# 190ms user time, 20ms system time, 38.30M rss, 45.25M vsz
+# Current date: Mon Nov 30 22:50:13 2026
+# Hostname: pwlbook
+# Files: mariadb10.1/3lines.slow.log
+# Overall: 3 total, 3 unique, 0.05 QPS, 0.06x concurrency ________________
+# Time range: 2026-11-29 20:00:03 to 20:01:02
+# Attribute          total     min     max     avg     95%  stddev  median
+# ============     ======= ======= ======= ======= ======= ======= =======
+# Exec time             3s      1s      1s      1s      1s    65ms      1s
+# Lock time          221us    66us    80us    73us    76us     5us    73us
+# Rows sent              0       0       0       0       0       0       0
+# Rows examine     962.68k 320.89k 320.89k 320.89k 320.89k       0 320.89k
+# Rows affecte         152       0      76   50.67   72.65   34.25   72.65
+# Bytes sent           160      52      54   53.33   51.63       0   51.63
+# Query size           408     121     152     136  151.03   13.49  130.47
+
+# Profile
+# Rank Query ID                            Response time Calls R/Call V/M 
+# ==== =================================== ============= ===== ====== ====
+#    1 0xFDDCA465C26A96CDD56592B542A3E18A   1.1770 36.2%     1 1.1770  0.00 UPDATE user
+#    2 0xC9371049089B83D2B0B15B7FCF6F510F   1.0421 32.0%     1 1.0421  0.00 UPDATE user
+#    3 0x49302A5B8488E129F0B882F8A77E71BD   1.0357 31.8%     1 1.0357  0.00 UPDATE user
+
+# Query 1: 0 QPS, 0x concurrency, ID 0xFDDCA465C26A96CDD56592B542A3E18A at byte 569
+# This item is included in the report because it matches --limit.
+# Scores: V/M = 0.00
+# Time range: all events occurred at 2026-11-29 20:00:04
+# Attribute    pct   total     min     max     avg     95%  stddev  median
+# ============ === ======= ======= ======= ======= ======= ======= =======
+# Count         33       1
+# Exec time     36      1s      1s      1s      1s      1s       0      1s
+# Lock time     33    75us    75us    75us    75us    75us       0    75us
+# Rows sent      0       0       0       0       0       0       0       0
+# Rows examine  33 320.89k 320.89k 320.89k 320.89k 320.89k       0 320.89k
+# Rows affecte  50      76      76      76      76      76       0      76
+# Bytes sent    33      54      54      54      54      54       0      54
+# Query size    37     152     152     152     152     152       0     152
+# String:
+# Databases    forum
+# Hosts        localhost
+# Users        oldserver
+# Query_time distribution
+#   1us
+#  10us
+# 100us
+#   1ms
+#  10ms
+# 100ms
+#    1s  ################################################################
+#  10s+
+# Tables
+#    SHOW TABLE STATUS FROM `forum` LIKE 'user'\G
+#    SHOW CREATE TABLE `forum`.`user`\G
+update user set usergroupid=3
+where
+usergroupid = 2
+  AND
+  joindate > UNIX_TIMESTAMP('2014-09-01 00:00:00')
+  AND
+  ! find_in_set('37', membergroupids)\G
+# Converted for EXPLAIN
+# EXPLAIN /*!50100 PARTITIONS*/
+select  usergroupid=3 from user where 
+usergroupid = 2
+  AND
+  joindate > UNIX_TIMESTAMP('2014-09-01 00:00:00')
+  AND
+  ! find_in_set('37', membergroupids)\G
+
+# Query 2: 0 QPS, 0x concurrency, ID 0xC9371049089B83D2B0B15B7FCF6F510F at byte 989
+# This item is included in the report because it matches --limit.
+# Scores: V/M = 0.00
+# Time range: all events occurred at 2026-11-29 20:01:02
+# Attribute    pct   total     min     max     avg     95%  stddev  median
+# ============ === ======= ======= ======= ======= ======= ======= =======
+# Count         33       1
+# Exec time     32      1s      1s      1s      1s      1s       0      1s
+# Lock time     36    80us    80us    80us    80us    80us       0    80us
+# Rows sent      0       0       0       0       0       0       0       0
+# Rows examine  33 320.89k 320.89k 320.89k 320.89k 320.89k       0 320.89k
+# Rows affecte   0       0       0       0       0       0       0       0
+# Bytes sent    32      52      52      52      52      52       0      52
+# Query size    33     135     135     135     135     135       0     135
+# String:
+# Databases    forum
+# Hosts        localhost
+# Users        oldserver
+# Query_time distribution
+#   1us
+#  10us
+# 100us
+#   1ms
+#  10ms
+# 100ms
+#    1s  ################################################################
+#  10s+
+# Tables
+#    SHOW TABLE STATUS FROM `forum` LIKE 'user'\G
+#    SHOW CREATE TABLE `forum`.`user`\G
+update user set usergroupid=2
+where
+usergroupid = 3
+  AND
+  find_in_set('37', membergroupids)
+  AND
+  find_in_set('38', membergroupids)\G
+# Converted for EXPLAIN
+# EXPLAIN /*!50100 PARTITIONS*/
+select  usergroupid=2 from user where 
+usergroupid = 3
+  AND
+  find_in_set('37', membergroupids)
+  AND
+  find_in_set('38', membergroupids)\G
+
+# Query 3: 0 QPS, 0x concurrency, ID 0x49302A5B8488E129F0B882F8A77E71BD at byte 0
+# This item is included in the report because it matches --limit.
+# Scores: V/M = 0.00
+# Time range: all events occurred at 2026-11-29 20:00:03
+# Attribute    pct   total     min     max     avg     95%  stddev  median
+# ============ === ======= ======= ======= ======= ======= ======= =======
+# Count         33       1
+# Exec time     31      1s      1s      1s      1s      1s       0      1s
+# Lock time     29    66us    66us    66us    66us    66us       0    66us
+# Rows sent      0       0       0       0       0       0       0       0
+# Rows examine  33 320.89k 320.89k 320.89k 320.89k 320.89k       0 320.89k
+# Rows affecte  50      76      76      76      76      76       0      76
+# Bytes sent    33      54      54      54      54      54       0      54
+# Query size    29     121     121     121     121     121       0     121
+# String:
+# Databases    forum
+# Hosts        localhost
+# Users        oldserver
+# Query_time distribution
+#   1us
+#  10us
+# 100us
+#   1ms
+#  10ms
+# 100ms
+#    1s  ################################################################
+#  10s+
+# Tables
+#    SHOW TABLE STATUS FROM `forum` LIKE 'user'\G
+#    SHOW CREATE TABLE `forum`.`user`\G
+update user set usergroupid=2
+where
+usergroupid = 3
+  AND
+  phonenumber is null
+  AND
+  find_in_set('38', membergroupids)\G
+# Converted for EXPLAIN
+# EXPLAIN /*!50100 PARTITIONS*/
+select  usergroupid=2 from user where 
+usergroupid = 3
+  AND
+  phonenumber is null
+  AND
+  find_in_set('38', membergroupids)\G

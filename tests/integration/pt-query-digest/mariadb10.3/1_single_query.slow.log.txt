@@ -1,0 +1,100 @@
+
+# 200ms user time, 20ms system time, 38.61M rss, 45.44M vsz
+# Current date: Mon Nov 30 22:50:13 2026
+# Hostname: pwlbook
+# Files: mariadb10.3/1_single_query.slow.log
+# Overall: 1 total, 1 unique, 0 QPS, 0x concurrency ______________________
+# Time range: all events occurred at 2022-07-16 00:00:02
+# Attribute          total     min     max     avg     95%  stddev  median
+# ============     ======= ======= ======= ======= ======= ======= =======
+# Exec time             1s      1s      1s      1s      1s       0      1s
+# Lock time          244us   244us   244us   244us   244us       0   244us
+# Rows sent            100     100     100     100     100       0     100
+# Rows examine     246.88k 246.88k 246.88k 246.88k 246.88k       0 246.88k
+# Rows affecte           0       0       0       0       0       0       0
+# Bytes sent       321.60k 321.60k 321.60k 321.60k 321.60k       0 321.60k
+# Merge passes           0       0       0       0       0       0       0
+# Tmp tables             2       2       2       2       2       0       2
+# Tmp disk tbl           1       1       1       1       1       0       1
+# Tmp tbl size      85.80M  85.80M  85.80M  85.80M  85.80M       0  85.80M
+# Query size         1.03k   1.03k   1.03k   1.03k   1.03k       0   1.03k
+# Boolean:
+# Filesort     100% yes,   0% no
+# Priority que 100% yes,   0% no
+# Tmp table    100% yes,   0% no
+# Tmp table on 100% yes,   0% no
+
+# Profile
+# Rank Query ID                            Response time Calls R/Call V/M 
+# ==== =================================== ============= ===== ====== ====
+#    1 0x03F3623F41C745539EEBB92805F29DAF  1.3268 100.0%     1 1.3268  0.00 SELECT ransom purchase profile part rubric photo
+
+# Query 1: 0 QPS, 0x concurrency, ID 0x03F3623F41C745539EEBB92805F29DAF at byte 0
+# This item is included in the report because it matches --limit.
+# Scores: V/M = 0.00
+# Time range: all events occurred at 2022-07-16 00:00:02
+# Attribute    pct   total     min     max     avg     95%  stddev  median
+# ============ === ======= ======= ======= ======= ======= ======= =======
+# Count        100       1
+# Exec time    100      1s      1s      1s      1s      1s       0      1s
+# Lock time    100   244us   244us   244us   244us   244us       0   244us
+# Rows sent    100     100     100     100     100     100       0     100
+# Rows examine 100 246.88k 246.88k 246.88k 246.88k 246.88k       0 246.88k
+# Rows affecte   0       0       0       0       0       0       0       0
+# Bytes sent   100 321.60k 321.60k 321.60k 321.60k 321.60k       0 321.60k
+# Merge passes   0       0       0       0       0       0       0       0
+# Tmp tables   100       2       2       2       2       2       0       2
+# Tmp disk tbl 100       1       1       1       1       1       0       1
+# Tmp tbl size 100  85.80M  85.80M  85.80M  85.80M  85.80M       0  85.80M
+# Query size   100   1.03k   1.03k   1.03k   1.03k   1.03k       0   1.03k
+# Boolean:
+# Filesort     100% yes,   0% no
+# Priority que 100% yes,   0% no
+# Tmp table    100% yes,   0% no
+# Tmp table on 100% yes,   0% no
+# String:
+# Databases    boldb
+# Hosts        localhost
+# Users        boldserver
+# Query_time distribution
+#   1us
+#  10us
+# 100us
+#   1ms
+#  10ms
+# 100ms
+#    1s  ################################################################
+#  10s+
+# Tables
+#    SHOW TABLE STATUS FROM `boldb` LIKE 'ransom'\G
+#    SHOW CREATE TABLE `boldb`.`ransom`\G
+#    SHOW TABLE STATUS FROM `boldb` LIKE 'purchase'\G
+#    SHOW CREATE TABLE `boldb`.`purchase`\G
+#    SHOW TABLE STATUS FROM `boldb` LIKE 'profile'\G
+#    SHOW CREATE TABLE `boldb`.`profile`\G
+#    SHOW TABLE STATUS FROM `boldb` LIKE 'part'\G
+#    SHOW CREATE TABLE `boldb`.`part`\G
+#    SHOW TABLE STATUS FROM `boldb` LIKE 'rubric'\G
+#    SHOW CREATE TABLE `boldb`.`rubric`\G
+#    SHOW TABLE STATUS FROM `boldb` LIKE 'photo'\G
+#    SHOW CREATE TABLE `boldb`.`photo`\G
+# EXPLAIN /*!50100 PARTITIONS*/
+SELECT
+                r.`id` "ransom", r.`purchase`, r.`serial` "ransom_serial", r.`alterhead` "ransom_alterhead",
+                r.`conditions` "ransom_conditions", r.`status` "ransom_status", r.`dateadd` "ransom_dateadd",
+                p.`name` "purchase_name", p.`descr` "purchase_descr",
+                p.`userid` "purchase_userid", prof.`username` "purchase_username",
+                part.`sysname` "part_sysname", rub.`sysname` "rubric_sysname",
+                GROUP_CONCAT(photo.`name` ORDER BY photo.`id`) "photos"
+            FROM `ransom` r
+            INNER JOIN `purchase` p ON (r.`purchase` = p.`id`)
+            INNER JOIN `profile` prof ON (p.`userid` = prof.`userid`)
+            INNER JOIN `part` ON (p.`part` = part.`id`)
+            LEFT JOIN `rubric` rub ON (p.`rubric` = rub.`id`)
+            LEFT JOIN `photo` ON (photo.`board` = 1 AND photo.`owner` = p.`id`)
+            WHERE p.`show` = 1
+AND p.`noindex` = 0
+AND r.`status` < 8
+            GROUP BY r.`id`
+            ORDER BY r.`lastcommentdate` DESC
+            LIMIT 100\G
