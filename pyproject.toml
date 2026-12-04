@@ -1,14 +1,32 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "mysqlslowlog"
-version = "0.2.0"
+version = "0.2.1"
+authors = [
+  { name="Pavel Z", email="pwlonw@gmail.com" },
+]
 description = "Read and process MySQL slow query logs"
 readme = "README.md"
 requires-python = ">=3.11"
+license = "BSD-3-Clause"
+license-files = ["LICENSE"]
 dependencies = ["pandas>=2.0"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Topic :: Database",
+    "Topic :: Text Processing :: Filters",
+    "Operating System :: OS Independent",
+]
+
+
+[project.urls]
+Homepage = "https://github.com/pavlozt/py-mysql-slowlog"
+Repository = "https://github.com/pavlozt/py-mysql-slowlog"
+Issues = "https://github.com/pavlozt/py-mysql-slowlog/issues"
 
 [project.optional-dependencies]
 dev = ["pytest>=8.0", "pytest-sugar>=1.0", "pytest-cov>=7.1.0"]
