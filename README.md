@@ -46,8 +46,6 @@ pip install mysqlslowlog
 python -m pip install "git+https://github.com/pavlozt/py-mysql-slowlog.git"
 ```
 
-Not yet published on PyPI
-
 ## Development and testing
 
 Python 3.11+ is required. Create and activate a virtual environment, then install the project and development dependencies:
