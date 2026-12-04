@@ -29,10 +29,16 @@ print(f"p95 query_time: {p95:.3f}")
 ## Other examples
 
 
-- [Disk sort investigation](examples/bytesort_investigation_example.ipynb) — analysis of disk sorting and temporary table usage.
+- [Disk sort investigation](https://github.com/pavlozt/py-mysql-slowlog/blob/master/examples/bytesort_investigation_example.ipynb) — analysis of disk sorting and temporary table usage.
 
 
 ## Installation
+
+### Install from PyPI
+
+```bash
+pip install mysqlslowlog
+```
 
 ### Install directly from Git
 
@@ -58,32 +64,3 @@ Run all unit and integration tests:
 python -m pytest
 ```
 
-Run a single test by name:
-
-```bash
-python -m pytest tests/unit/test_package.py::test_package_exports_sql_api
-```
-
-Or all tests from one file:
-
-```bash
-python -m pytest tests/unit/test_package.py
-```
-
-## Coverage tests
-
-To measure test coverage for the `mysqlslowlog` package, run from the repository root:
-
-```bash
-python -m pytest --cov=mysqlslowlog --cov-branch --cov-report=term-missing
-```
-
-## Manual tests with private data
-
-Large or private slow log files should not be added to Git. Place `.log` and/or `.gz` files in `sensivite_data_test/data/` on your computer. This directory is listed in `.gitignore`.
-
-Run these tests separately:
-
-```bash
-python -m pytest sensivite_data_test/test_file_processing.py -v
-```
