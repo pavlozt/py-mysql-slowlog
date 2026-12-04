@@ -6,8 +6,30 @@
 #  or
 # wget https://percona.com/get/pt-query-digest
 #
+# Usage: ./pt-query-digest.sh [--overwrite]
+#   --overwrite  Replace existing output files. By default, existing results are skipped.
 #
 set -euo pipefail
+
+overwrite=false
+
+while (($# > 0)); do
+    case "$1" in
+        --overwrite)
+            overwrite=true
+            ;;
+        -h|--help)
+            sed -n '2,9p' "$0"
+            exit 0
+            ;;
+        *)
+            echo "error: unknown option: $1" >&2
+            echo "Usage: $0 [--overwrite]" >&2
+            exit 1
+            ;;
+    esac
+    shift
+done
 
 script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(cd -- "$script_dir/.." && pwd)"
@@ -35,6 +57,12 @@ while IFS= read -r -d '' input_file; do
     relative_path="${input_file#"$input_dir"/}"
     output_file="$output_dir/$relative_path"
     mkdir -p "$(dirname -- "$output_file")"
+
+    if [[ "$overwrite" == false ]] &&
+        { [[ -e "${output_file}.txt" ]] || [[ -e "${output_file}.json" ]]; }; then
+        echo "Skipping $relative_path (output already exists)"
+        continue
+    fi
 
     echo "Processing $relative_path"
 

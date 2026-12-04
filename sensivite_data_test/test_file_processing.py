@@ -56,12 +56,12 @@ def test_read_all_sample_files(filename: Path) -> None:
 
     assert isinstance(frame, pd.DataFrame)
     assert list(frame.columns) == COLUMNS
-    assert len(frame) >= 1
-    assert frame["timestamp"].dtype.kind == "M"
-    assert frame["query_time"].dtype.kind == "f"
-    assert frame["rows_sent"].dtype.kind in {"i", "u"}
-    assert frame["full_scan"].dtype.kind == "b"
 
+    assert len(frame) >= 1
+    assert pd.api.types.is_datetime64_any_dtype(frame["timestamp"].dtype)
+    assert pd.api.types.is_float_dtype(frame["query_time"].dtype)
+    assert pd.api.types.is_integer_dtype(frame["rows_sent"].dtype)
+    assert pd.api.types.is_bool_dtype(frame["full_scan"].dtype)
 
 @pytest.mark.parametrize(
     "filename",

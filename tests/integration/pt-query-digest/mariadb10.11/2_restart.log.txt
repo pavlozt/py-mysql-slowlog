@@ -1,0 +1,192 @@
+
+# 190ms user time, 30ms system time, 38.27M rss, 45.25M vsz
+# Current date: Wed Dec  2 10:49:09 2026
+# Hostname: pwlbook
+# Files: mariadb10.11/2_restart.log
+# Overall: 5 total, 5 unique, 0.00 QPS, 0.00x concurrency ________________
+# Time range: 2026-12-01 05:10:02 to 08:59:22
+# Attribute          total     min     max     avg     95%  stddev  median
+# ============     ======= ======= ======= ======= ======= ======= =======
+# Exec time            13s   695ms      6s      3s      6s      2s      2s
+# Lock time           95ms    65us    87ms    19ms    87ms    34ms    84us
+# Rows sent          4.05k       0   2.79k     829   2.76k   1.02k  420.77
+# Rows examine       4.74k       0   2.79k  970.40   2.76k 1006.25  537.02
+# Rows affecte           0       0       0       0       0       0       0
+# Bytes sent       123.41M     144 123.05M  24.68M 117.57M  46.99M  97.04k
+# Query size         1.34k      22     672  274.20  652.75  227.15  183.58
+
+# Profile
+# Rank Query ID                            Response time Calls R/Call V/M 
+# ==== =================================== ============= ===== ====== ====
+#    1 0x8A3A0D75EC29DA3C3B719A185A4CA78C   6.0443 45.9%     1 6.0443  0.00 SELECT wp_options
+#    2 0xC4F3AFB15607E2DCB0669EC08F42A238   3.7127 28.2%     1 3.7127  0.00 SELECT wp_posts
+#    3 0xACFE0EAE94296A2B298F320A9E4285C6   1.8082 13.7%     1 1.8082  0.00 
+#    4 0x283976673BE9B14620373A9E62F5C1C9   0.9003  6.8%     1 0.9003  0.00 SELECT wp_posts
+#    5 0xA210D9F26490756981B0D2091AFFE930   0.6953  5.3%     1 0.6953  0.00 SELECT wp_options
+
+# Query 1: 0 QPS, 0x concurrency, ID 0x8A3A0D75EC29DA3C3B719A185A4CA78C at byte 1555
+# Scores: V/M = 0.00
+# Time range: all events occurred at 2026-12-01 08:59:16
+# Attribute    pct   total     min     max     avg     95%  stddev  median
+# ============ === ======= ======= ======= ======= ======= ======= =======
+# Count         20       1
+# Exec time     45      6s      6s      6s      6s      6s       0      6s
+# Lock time     91    87ms    87ms    87ms    87ms    87ms       0    87ms
+# Rows sent     10     423     423     423     423     423       0     423
+# Rows examine  11     563     563     563     563     563       0     563
+# Rows affecte   0       0       0       0       0       0       0       0
+# Bytes sent     0  99.28k  99.28k  99.28k  99.28k  99.28k       0  99.28k
+# Query size     7     101     101     101     101     101       0     101
+# String:
+# Databases    xblog
+# Hosts        localhost
+# Users        xblog
+# Query_time distribution
+#   1us
+#  10us
+# 100us
+#   1ms
+#  10ms
+# 100ms
+#    1s  ################################################################
+#  10s+
+# Tables
+#    SHOW TABLE STATUS FROM `xblog` LIKE 'wp_options'\G
+#    SHOW CREATE TABLE `xblog`.`wp_options`\G
+# EXPLAIN /*!50100 PARTITIONS*/
+SELECT option_name, option_value FROM wp_options WHERE autoload IN ( 'yes', 'on', 'auto-on', 'auto' )\G
+
+# Query 2: 0 QPS, 0x concurrency, ID 0xC4F3AFB15607E2DCB0669EC08F42A238 at byte 457
+# Scores: V/M = 0.00
+# Time range: all events occurred at 2026-12-01 05:10:47
+# Attribute    pct   total     min     max     avg     95%  stddev  median
+# ============ === ======= ======= ======= ======= ======= ======= =======
+# Count         20       1
+# Exec time     28      4s      4s      4s      4s      4s       0      4s
+# Lock time      0    65us    65us    65us    65us    65us       0    65us
+# Rows sent     68   2.79k   2.79k   2.79k   2.79k   2.79k       0   2.79k
+# Rows examine  58   2.79k   2.79k   2.79k   2.79k   2.79k       0   2.79k
+# Rows affecte   0       0       0       0       0       0       0       0
+# Bytes sent    99 123.05M 123.05M 123.05M 123.05M 123.05M       0 123.05M
+# Query size    28     390     390     390     390     390       0     390
+# String:
+# Databases    pixel
+# Hosts        localhost
+# Users        root
+# Query_time distribution
+#   1us
+#  10us
+# 100us
+#   1ms
+#  10ms
+# 100ms
+#    1s  ################################################################
+#  10s+
+# Tables
+#    SHOW TABLE STATUS FROM `pixel` LIKE 'wp_posts'\G
+#    SHOW CREATE TABLE `pixel`.`wp_posts`\G
+# EXPLAIN /*!50100 PARTITIONS*/
+SELECT /*!40001 SQL_NO_CACHE */ `ID`, `post_author`, `post_date`, `post_date_gmt`, `post_content`, `post_title`, `post_excerpt`, `post_status`, `comment_status`, `ping_status`, `post_password`, `post_name`, `to_ping`, `pinged`, `post_modified`, `post_modified_gmt`, `post_content_filtered`, `post_parent`, `guid`, `menu_order`, `post_type`, `post_mime_type`, `comment_count` FROM `wp_posts`\G
+
+# Query 3: 0 QPS, 0x concurrency, ID 0xACFE0EAE94296A2B298F320A9E4285C6 at byte 0
+# Scores: V/M = 0.00
+# Time range: all events occurred at 2026-12-01 05:10:02
+# Attribute    pct   total     min     max     avg     95%  stddev  median
+# ============ === ======= ======= ======= ======= ======= ======= =======
+# Count         20       1
+# Exec time     13      2s      2s      2s      2s      2s       0      2s
+# Lock time      0    88us    88us    88us    88us    88us       0    88us
+# Rows sent      0       0       0       0       0       0       0       0
+# Rows examine   0       0       0       0       0       0       0       0
+# Rows affecte   0       0       0       0       0       0       0       0
+# Bytes sent     0     199     199     199     199     199       0     199
+# Query size     1      22      22      22      22      22       0      22
+# String:
+# Databases    black
+# Hosts        localhost
+# Users        root
+# Query_time distribution
+#   1us
+#  10us
+# 100us
+#   1ms
+#  10ms
+# 100ms
+#    1s  ################################################################
+#  10s+
+CHECK TABLE `wp_posts`\G
+
+# Query 4: 0 QPS, 0x concurrency, ID 0x283976673BE9B14620373A9E62F5C1C9 at byte 1123
+# Scores: V/M = 0.00
+# Time range: all events occurred at 2026-12-01 08:59:20
+# Attribute    pct   total     min     max     avg     95%  stddev  median
+# ============ === ======= ======= ======= ======= ======= ======= =======
+# Count         20       1
+# Exec time      6   900ms   900ms   900ms   900ms   900ms       0   900ms
+# Lock time      0    89us    89us    89us    89us    89us       0    89us
+# Rows sent      0       1       1       1       1       1       0       1
+# Rows examine   5     277     277     277     277     277       0     277
+# Rows affecte   0       0       0       0       0       0       0       0
+# Bytes sent     0     144     144     144     144     144       0     144
+# Query size    13     186     186     186     186     186       0     186
+# String:
+# Databases    blog
+# Hosts        localhost
+# Users        blog
+# Query_time distribution
+#   1us
+#  10us
+# 100us
+#   1ms
+#  10ms
+# 100ms  ################################################################
+#    1s
+#  10s+
+# Tables
+#    SHOW TABLE STATUS FROM `blog` LIKE 'wp_posts'\G
+#    SHOW CREATE TABLE `blog`.`wp_posts`\G
+# EXPLAIN /*!50100 PARTITIONS*/
+SELECT post_modified_gmt FROM wp_posts WHERE post_status = 'publish' AND post_type IN ('post', 'page', 'attachment', 'product', 'yaye_option_set') ORDER BY post_modified_gmt DESC LIMIT 1\G
+
+# Query 5: 0 QPS, 0x concurrency, ID 0xA210D9F26490756981B0D2091AFFE930 at byte 1923
+# Scores: V/M = 0.00
+# Time range: all events occurred at 2026-12-01 08:59:22
+# Attribute    pct   total     min     max     avg     95%  stddev  median
+# ============ === ======= ======= ======= ======= ======= ======= =======
+# Count         20       1
+# Exec time      5   695ms   695ms   695ms   695ms   695ms       0   695ms
+# Lock time      8     8ms     8ms     8ms     8ms     8ms       0     8ms
+# Rows sent     20     865     865     865     865     865       0     865
+# Rows examine  23   1.13k   1.13k   1.13k   1.13k   1.13k       0   1.13k
+# Rows affecte   0       0       0       0       0       0       0       0
+# Bytes sent     0 265.40k 265.40k 265.40k 265.40k 265.40k       0 265.40k
+# Query size    49     672     672     672     672     672       0     672
+# String:
+# Databases    pixel
+# Hosts        localhost
+# Users        pixel
+# Query_time distribution
+#   1us
+#  10us
+# 100us
+#   1ms
+#  10ms
+# 100ms  ################################################################
+#    1s
+#  10s+
+# Tables
+#    SHOW TABLE STATUS FROM `pixel` LIKE 'wp_options'\G
+#    SHOW CREATE TABLE `pixel`.`wp_options`\G
+# EXPLAIN /*!50100 PARTITIONS*/
+SELECT option_name, option_value FROM wp_options WHERE autoload IN ( 'yes', 'on', 'auto-on', 'auto' );
+/usr/sbin/mariadbd, Version: 10.11.19-MariaDB-0+deb12u1-log (Debian 12). started with:
+# Time: 261201  9:01:01
+# User@Host: bd[bd] @ localhost []
+# Thread_id: 3  Schema: bd  QC_hit: No
+# Query_time: 0.311537  Lock_time: 0.000115  Rows_sent: 0  Rows_examined: 0
+# Rows_affected: 0  Bytes_sent: 101
+# Pages_accessed: 3  Pages_read: 1  Pages_prefetched: 0  Pages_updated: 0  Old_rows_read: 0
+# Pages_read_time: 96.1757  Engine_time: 0.0000
+use `bd`;
+SET timestamp=1796104861;
+SELECT option_value FROM wp_options WHERE option_name = 'woocommerce_force_ssl_checkout' LIMIT 1\G

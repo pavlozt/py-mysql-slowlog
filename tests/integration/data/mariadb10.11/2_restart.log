@@ -1,0 +1,55 @@
+/usr/sbin/mariadbd, Version: 10.11.19-MariaDB-0+deb12u1-log (Debian 12). started with:
+Tcp port: 3306  Unix socket: /run/mysqld/mysqld.sock
+Time		    Id Command	Argument
+# Time: 261201  5:10:02
+# User@Host: root[root] @ localhost []
+# Thread_id: 2479397  Schema: black  QC_hit: No
+# Query_time: 1.808234  Lock_time: 0.000088  Rows_sent: 0  Rows_examined: 0
+# Rows_affected: 0  Bytes_sent: 199
+use `black`;
+SET timestamp=1796091002;
+CHECK TABLE `wp_posts`;
+# Time: 261201  5:10:47
+# User@Host: root[root] @ localhost []
+# Thread_id: 2479462  Schema: pixel  QC_hit: No
+# Query_time: 3.712728  Lock_time: 0.000065  Rows_sent: 2856  Rows_examined: 2856
+# Rows_affected: 0  Bytes_sent: 129029557
+use `pixel`;
+SET timestamp=1796091047;
+SELECT /*!40001 SQL_NO_CACHE */ `ID`, `post_author`, `post_date`, `post_date_gmt`, `post_content`, `post_title`, `post_excerpt`, `post_status`, `comment_status`, `ping_status`, `post_password`, `post_name`, `to_ping`, `pinged`, `post_modified`, `post_modified_gmt`, `post_content_filtered`, `post_parent`, `guid`, `menu_order`, `post_type`, `post_mime_type`, `comment_count` FROM `wp_posts`;
+# Time: 261201  8:59:20
+# User@Host: blog[blog] @ localhost []
+# Thread_id: 6  Schema: blog  QC_hit: No
+# Query_time: 0.900298  Lock_time: 0.000089  Rows_sent: 1  Rows_examined: 277
+# Rows_affected: 0  Bytes_sent: 144
+SET timestamp=1796104760;
+SELECT post_modified_gmt FROM wp_posts WHERE post_status = 'publish' AND post_type IN ('post', 'page', 'attachment', 'product', 'yaye_option_set') ORDER BY post_modified_gmt DESC LIMIT 1;
+# Time: 261201  8:59:16
+# User@Host: xblog[xblog] @ localhost []
+# Thread_id: 3  Schema: xblog  QC_hit: No
+# Query_time: 6.044312  Lock_time: 0.086755  Rows_sent: 423  Rows_examined: 563
+# Rows_affected: 0  Bytes_sent: 101663
+use `xblog`;
+SET timestamp=1796104756;
+SELECT option_name, option_value FROM wp_options WHERE autoload IN ( 'yes', 'on', 'auto-on', 'auto' );
+# Time: 261201  8:59:22
+# User@Host: pixel[pixel] @ localhost []
+# Thread_id: 15  Schema: pixel  QC_hit: No
+# Query_time: 0.695329  Lock_time: 0.007623  Rows_sent: 865  Rows_examined: 1156
+# Rows_affected: 0  Bytes_sent: 271774
+use `pixel`;
+SET timestamp=1796104762;
+SELECT option_name, option_value FROM wp_options WHERE autoload IN ( 'yes', 'on', 'auto-on', 'auto' );
+/usr/sbin/mariadbd, Version: 10.11.19-MariaDB-0+deb12u1-log (Debian 12). started with:
+Tcp port: 3306  Unix socket: /run/mysqld/mysqld.sock
+Time		    Id Command	Argument
+# Time: 261201  9:01:01
+# User@Host: bd[bd] @ localhost []
+# Thread_id: 3  Schema: bd  QC_hit: No
+# Query_time: 0.311537  Lock_time: 0.000115  Rows_sent: 0  Rows_examined: 0
+# Rows_affected: 0  Bytes_sent: 101
+# Pages_accessed: 3  Pages_read: 1  Pages_prefetched: 0  Pages_updated: 0  Old_rows_read: 0
+# Pages_read_time: 96.1757  Engine_time: 0.0000
+use `bd`;
+SET timestamp=1796104861;
+SELECT option_value FROM wp_options WHERE option_name = 'woocommerce_force_ssl_checkout' LIMIT 1;

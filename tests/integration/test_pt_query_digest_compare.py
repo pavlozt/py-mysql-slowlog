@@ -53,6 +53,21 @@ EXPECTED_FIXTURES: dict[Path, tuple[int, pd.Timestamp, pd.Timestamp]] = {
         pd.Timestamp("2022-07-16 00:00:02"),
         pd.Timestamp("2022-07-16 11:49:50"),
     ),
+    DATA_DIRECTORY / "mariadb10.11" / "1_norestart.log": (
+        6,
+        pd.Timestamp("2026-12-01 05:10:02"),
+        pd.Timestamp("2026-12-01 09:01:01"),
+    ),
+
+    # pt-query-digest does not detect server reboot
+    #DATA_DIRECTORY / "mariadb10.11" / "2_restart.log": (
+    #    6,
+    #    pd.Timestamp("2026-12-01 05:10:02"),
+    #    pd.Timestamp("2026-12-01 08:59:22"),
+    #),
+ 
+ 
+
 
 
 }

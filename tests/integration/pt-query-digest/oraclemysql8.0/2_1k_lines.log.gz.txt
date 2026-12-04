@@ -1,0 +1,213 @@
+
+# 200ms user time, 20ms system time, 38.39M rss, 45.23M vsz
+# Current date: Wed Dec  2 10:00:04 2026
+# Hostname: pwlbook
+# Files: oraclemysql8.0/2_1k_lines.log
+# Overall: 10 total, 5 unique, 0.01 QPS, 0.02x concurrency _______________
+# Time range: 2026-11-27T21:06:53 to 2026-11-27T21:30:46
+# Attribute          total     min     max     avg     95%  stddev  median
+# ============     ======= ======= ======= ======= ======= ======= =======
+# Exec time            34s      2s      6s      3s      6s      2s      2s
+# Lock time             6s     2us      6s   587ms     7us      2s     5us
+# Rows sent             99       0      19    9.90   10.84    4.22    9.83
+# Rows examine       2.55M       1 413.24k 261.44k 399.43k 109.43k 298.06k
+# Query size         4.72k      84     809  483.20  755.64  273.38  719.66
+
+# Profile
+# Rank Query ID                            Response time Calls R/Call V/M 
+# ==== =================================== ============= ===== ====== ====
+#    1 0x334B037A45C94AF9C7BFC52FA96EF5E3   9.3457 27.7%     4 2.3364  0.01 SELECT rf_kladr
+#    2 0xDF4E58ACB89BB9E00CF95A4DF5A6802A   6.3579 18.9%     1 6.3579  0.00 SELECT xf_thread rf_user_profile xf_user rf_company_members rf_company
+#    3 0x3B16B09BB839E7F144726EE4FE33DC94   6.0714 18.0%     3 2.0238  0.00 SELECT xf_thread
+#    4 0xA4904F3DF459CD5F384111EF548E3E2F   6.0709 18.0%     1 6.0709  0.00 SELECT xf_thread rf_user_profile xf_user rf_company_members rf_company
+#    5 0x82FA38CD234B4E77426658EFC68E50C3   5.8720 17.4%     1 5.8720  0.00 UPDATE rf_user_profile
+
+# Query 1: 0.00 QPS, 0.01x concurrency, ID 0x334B037A45C94AF9C7BFC52FA96EF5E3 at byte 1137
+# Scores: V/M = 0.01
+# Time range: 2026-11-27T21:07:23 to 2026-11-27T21:28:05
+# Attribute    pct   total     min     max     avg     95%  stddev  median
+# ============ === ======= ======= ======= ======= ======= ======= =======
+# Count         40       4
+# Exec time     27      9s      2s      2s      2s      2s   111ms      2s
+# Lock time      0    11us     2us     4us     2us     3us       0     3us
+# Rows sent     46      46       9      19   11.50   18.53    4.16    8.91
+# Rows examine  32 860.92k 215.23k 215.24k 215.23k 211.82k       0 211.82k
+# Query size    19     944     236     236     236     236       0     236
+# String:
+# Databases    xforum_d
+# Hosts        localhost
+# Users         xforum
+# Query_time distribution
+#   1us
+#  10us
+# 100us
+#   1ms
+#  10ms
+# 100ms
+#    1s  ################################################################
+#  10s+
+# Tables
+#    SHOW TABLE STATUS FROM `xforum_d` LIKE 'rf_kladr'\G
+#    SHOW CREATE TABLE `xforum_d`.`rf_kladr`\G
+# EXPLAIN /*!50100 PARTITIONS*/
+SELECT `k`.`name`, `k`.`code`, `k`.`socr`, `k`.`GNINMB`
+FROM `rf_kladr` `k`
+WHERE (SUBSTRING([DOMAIN],6,7) <> '0000000') AND (([DOMAIN] REGEXP '^78[0-9]{6}00000+') OR ([DOMAIN] REGEXP '^7800000000000[0-9]{6}00000+'))
+ORDER BY `k`.`name`\G
+
+# Query 2: 0 QPS, 0x concurrency, ID 0xDF4E58ACB89BB9E00CF95A4DF5A6802A at byte 6034
+# Scores: V/M = 0.00
+# Time range: all events occurred at 2026-11-27T21:30:46
+# Attribute    pct   total     min     max     avg     95%  stddev  median
+# ============ === ======= ======= ======= ======= ======= ======= =======
+# Count         10       1
+# Exec time     18      6s      6s      6s      6s      6s       0      6s
+# Lock time      0     7us     7us     7us     7us     7us       0     7us
+# Rows sent     10      10      10      10      10      10       0      10
+# Rows examine  15 413.24k 413.24k 413.24k 413.24k 413.24k       0 413.24k
+# Query size    16     809     809     809     809     809       0     809
+# String:
+# Databases    xforum_d
+# Hosts        localhost
+# Users         xforum
+# Query_time distribution
+#   1us
+#  10us
+# 100us
+#   1ms
+#  10ms
+# 100ms
+#    1s  ################################################################
+#  10s+
+# Tables
+#    SHOW TABLE STATUS FROM `xforum_d` LIKE 'xf_thread'\G
+#    SHOW CREATE TABLE `xforum_d`.`xf_thread`\G
+#    SHOW TABLE STATUS FROM `xforum_d` LIKE 'rf_user_profile'\G
+#    SHOW CREATE TABLE `xforum_d`.`rf_user_profile`\G
+#    SHOW TABLE STATUS FROM `xforum_d` LIKE 'xf_user'\G
+#    SHOW CREATE TABLE `xforum_d`.`xf_user`\G
+#    SHOW TABLE STATUS FROM `xforum_d` LIKE 'rf_company_members'\G
+#    SHOW CREATE TABLE `xforum_d`.`rf_company_members`\G
+#    SHOW TABLE STATUS FROM `xforum_d` LIKE 'rf_company'\G
+#    SHOW CREATE TABLE `xforum_d`.`rf_company`\G
+# EXPLAIN /*!50100 PARTITIONS*/
+SELECT up.user_id, count(up.user_id) as companies_quantity, up.first_name, up.last_name, up.opt_name_display_type, [DOMAIN], [DOMAIN], (up.thanks_count + u.reaction_score) as thanks_count, up.topics_count, up.comments_count, up.opt_name_display_type, [DOMAIN], (SELECT count(*) FROM xf_thread WHERE user_id = up.user_id AND discussion_state = "visible" AND node_id <> 102) AS threads_count, c.bc_name, c.company_id, [DOMAIN]
+FROM `rf_user_profile` `up`
+JOIN `xf_user` `u` ON u.user_id = up.user_id
+LEFT JOIN `rf_company_members` `cm` ON up.user_id = cm.member_id
+LEFT JOIN `rf_company` `c` ON c.company_id = cm.company_id AND c.bc_status IN ("visible", "modified")
+WHERE u.is_banned <> 1 AND u.user_id <> 41484
+GROUP BY `up`.`user_id`
+ORDER BY `thanks_count` DESC LIMIT 10;
+ Time: 2026-11-27T21:42:25.441991Z
+\G
+
+# Query 3: 0.00 QPS, 0.01x concurrency, ID 0x3B16B09BB839E7F144726EE4FE33DC94 at byte 0
+# Scores: V/M = 0.00
+# Time range: 2026-11-27T21:06:53 to 2026-11-27T21:26:48
+# Attribute    pct   total     min     max     avg     95%  stddev  median
+# ============ === ======= ======= ======= ======= ======= ======= =======
+# Count         30       3
+# Exec time     18      6s      2s      2s      2s      2s    78ms      2s
+# Lock time      0    19us     5us     8us     6us     7us     1us     5us
+# Rows sent     33      33      11      11      11      11       0      11
+# Rows examine  35 927.03k 309.01k 309.01k 309.01k 309.01k       0 309.01k
+# Query size    46   2.17k     741     741     741     741       0     741
+# String:
+# Databases    xforum_d
+# Hosts        localhost
+# Users         xforum
+# Query_time distribution
+#   1us
+#  10us
+# 100us
+#   1ms
+#  10ms
+# 100ms
+#    1s  ################################################################
+#  10s+
+# Tables
+#    SHOW TABLE STATUS FROM `xforum_d` LIKE 'xf_thread'\G
+#    SHOW CREATE TABLE `xforum_d`.`xf_thread`\G
+# EXPLAIN /*!50100 PARTITIONS*/
+SELECT `t`.*, FROM_UNIXTIME(t.post_date) as dateline, `u`.`username`, `u`.`user_id`, `up`.`user_id`, `up`.`first_name`, `up`.`last_name`, `up`.`photos`, `f`.`title` AS `forumtitle`
+FROM `xf_thread` `t`, `xf_user` `u`, `rf_user_profile` `up`, `xf_node` `f`
+WHERE (t.node_id in (38,137) AND t.discussion_state='visible' AND u.user_id=up.user_id AND u.user_id=t.user_id AND t.node_id=f.node_id) OR (t.node_id = 36 AND t.post_date < 1795640810 AND t.discussion_state='visible' AND u.user_id=up.user_id AND u.user_id=t.user_id AND t.node_id=f.node_id) OR (t.node_id = 105 AND t.post_date < 1795640810 AND t.discussion_state='visible' AND u.user_id=up.user_id AND u.user_id=t.user_id AND t.node_id=f.node_id)
+ORDER BY `t`.`post_date` DESC LIMIT 11\G
+
+# Query 4: 0 QPS, 0x concurrency, ID 0xA4904F3DF459CD5F384111EF548E3E2F at byte 2957
+# Scores: V/M = 0.00
+# Time range: all events occurred at 2026-11-27T21:22:41
+# Attribute    pct   total     min     max     avg     95%  stddev  median
+# ============ === ======= ======= ======= ======= ======= ======= =======
+# Count         10       1
+# Exec time     18      6s      6s      6s      6s      6s       0      6s
+# Lock time      0     6us     6us     6us     6us     6us       0     6us
+# Rows sent     10      10      10      10      10      10       0      10
+# Rows examine  15 413.24k 413.24k 413.24k 413.24k 413.24k       0 413.24k
+# Query size    15     772     772     772     772     772       0     772
+# String:
+# Databases    xforum_d
+# Hosts        localhost
+# Users         xforum
+# Query_time distribution
+#   1us
+#  10us
+# 100us
+#   1ms
+#  10ms
+# 100ms
+#    1s  ################################################################
+#  10s+
+# Tables
+#    SHOW TABLE STATUS FROM `xforum_d` LIKE 'xf_thread'\G
+#    SHOW CREATE TABLE `xforum_d`.`xf_thread`\G
+#    SHOW TABLE STATUS FROM `xforum_d` LIKE 'rf_user_profile'\G
+#    SHOW CREATE TABLE `xforum_d`.`rf_user_profile`\G
+#    SHOW TABLE STATUS FROM `xforum_d` LIKE 'xf_user'\G
+#    SHOW CREATE TABLE `xforum_d`.`xf_user`\G
+#    SHOW TABLE STATUS FROM `xforum_d` LIKE 'rf_company_members'\G
+#    SHOW CREATE TABLE `xforum_d`.`rf_company_members`\G
+#    SHOW TABLE STATUS FROM `xforum_d` LIKE 'rf_company'\G
+#    SHOW CREATE TABLE `xforum_d`.`rf_company`\G
+# EXPLAIN /*!50100 PARTITIONS*/
+SELECT up.user_id, count(up.user_id) as companies_quantity, up.first_name, up.last_name, up.opt_name_display_type, [DOMAIN], [DOMAIN], (up.thanks_count + u.reaction_score) as thanks_count, up.topics_count, up.comments_count, up.opt_name_display_type, [DOMAIN], (SELECT count(*) FROM xf_thread WHERE user_id = up.user_id AND discussion_state = "visible" AND node_id <> 102) AS threads_count, c.bc_name, c.company_id, [DOMAIN]
+FROM `rf_user_profile` `up`
+JOIN `xf_user` `u` ON u.user_id = up.user_id
+LEFT JOIN `rf_company_members` `cm` ON up.user_id = cm.member_id
+LEFT JOIN `rf_company` `c` ON c.company_id = cm.company_id AND c.bc_status IN ("visible", "modified")
+WHERE u.is_banned <> 1 AND u.user_id <> 41484
+GROUP BY `up`.`user_id`
+ORDER BY `thanks_count` DESC LIMIT 10\G
+
+# Query 5: 0 QPS, 0x concurrency, ID 0x82FA38CD234B4E77426658EFC68E50C3 at byte 5753
+# Scores: V/M = 0.00
+# Time range: all events occurred at 2026-11-27T21:30:46
+# Attribute    pct   total     min     max     avg     95%  stddev  median
+# ============ === ======= ======= ======= ======= ======= ======= =======
+# Count         10       1
+# Exec time     17      6s      6s      6s      6s      6s       0      6s
+# Lock time     99      6s      6s      6s      6s      6s       0      6s
+# Rows sent      0       0       0       0       0       0       0       0
+# Rows examine   0       1       1       1       1       1       0       1
+# Query size     1      84      84      84      84      84       0      84
+# String:
+# Databases    xforum_d
+# Hosts        localhost
+# Users         xforum
+# Query_time distribution
+#   1us
+#  10us
+# 100us
+#   1ms
+#  10ms
+# 100ms
+#    1s  ################################################################
+#  10s+
+# Tables
+#    SHOW TABLE STATUS FROM `xforum_d` LIKE 'rf_user_profile'\G
+#    SHOW CREATE TABLE `xforum_d`.`rf_user_profile`\G
+UPDATE `rf_user_profile` SET `profile_visits`=`profile_visits`+1 WHERE user_id=95895\G
+# Converted for EXPLAIN
+# EXPLAIN /*!50100 PARTITIONS*/
+select  `profile_visits`=`profile_visits`+1 from `rf_user_profile` where  user_id=95895\G
